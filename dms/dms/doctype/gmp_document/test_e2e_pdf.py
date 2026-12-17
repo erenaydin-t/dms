@@ -635,7 +635,7 @@ class TestE2EPDF(IntegrationTestCase):
         assigned reviewer/qa_approver (whose signature validation guarantees).
         Verified at the render-context level, where each *_signature is an
         InlineImage when resolved and an empty string when not."""
-        from docxtpl import DocxTemplate
+        from docform import DocxTemplate
 
         nosig = "gmp-e2e-nosig-actor@example.com"
         if not frappe.db.exists("User", nosig):

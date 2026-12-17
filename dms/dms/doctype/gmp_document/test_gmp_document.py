@@ -1400,7 +1400,7 @@ class TestGMPDocument(IntegrationTestCase):
     def test_template_tags_cannot_reach_python(self):
         """The uploaded file is the Jinja template, and its author is the
         preparer: a hidden tag must not run code on the server."""
-        from docxtpl import DocxTemplate
+        from docform import DocxTemplate
         from jinja2.exceptions import TemplateError
 
         from dms.dms.doctype.gmp_document.format_renderers import _render_cell_text
@@ -1415,7 +1415,7 @@ class TestGMPDocument(IntegrationTestCase):
     def test_values_with_markup_characters_render_as_text(self):
         """Unescaped, "&" was dropped from the body and broke a header."""
         from docx import Document as DocxDocument
-        from docxtpl import DocxTemplate
+        from docform import DocxTemplate
 
         from dms.dms.doctype.gmp_document.format_renderers import _render_cell_text
         from dms.dms.doctype.gmp_document.rendering import _render_docx_template

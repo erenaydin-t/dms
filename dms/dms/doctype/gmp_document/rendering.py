@@ -16,7 +16,7 @@ from frappe import _
 from frappe.utils import cint, cstr, today
 
 from docx.shared import Mm
-from docxtpl import DocxTemplate, InlineImage
+from docform import DocxTemplate, InlineImage
 from jinja2.sandbox import SandboxedEnvironment
 
 from dms.dms import storage
