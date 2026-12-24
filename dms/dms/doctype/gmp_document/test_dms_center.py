@@ -315,9 +315,16 @@ class TestDocumentCenter(IntegrationTestCase):
             )
 
     def test_every_text_on_the_page_is_translated(self):
-        from frappe.translate import get_translations_from_apps
+        """Common words such as Save are left to the other apps. Their source
+        files are read, because the compiled ones exist only after a build."""
+        from frappe.gettext.translate import get_catalog
 
-        known = get_translations_from_apps("fa")
+        with open(frappe.get_app_path("dms", "translations", "fa.csv"), encoding="utf-8") as f:
+            known = {row[0] for row in csv.reader(f)}
+        for app in ("frappe", "erpnext"):
+            for message in get_catalog(app, "fa"):
+                if message.id and message.string and not message.fuzzy:
+                    known.add(message.id if isinstance(message.id, str) else message.id[0])
         missing = set()
         root = frappe.get_app_path("dms", "public", "js", "dms_center")
         for folder, _dirs, files in os.walk(root):
