@@ -61,6 +61,7 @@
   {
    "description": "Path under the site's private files folder (Local), or the object key in the bucket (S3).",
    "fieldname": "storage_key",
+   "search_index": 1,
    "fieldtype": "Data",
    "label": "Location",
    "length": 512,
@@ -79,7 +80,7 @@
  ],
  "in_create": 1,
  "links": [],
- "modified": "2026-10-14 00:00:00.000000",
+ "modified": "2026-12-24 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "DMS",
  "name": "DMS Stored File",

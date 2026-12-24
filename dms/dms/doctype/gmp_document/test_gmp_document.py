@@ -29,18 +29,21 @@ from frappe.utils import cint
 
 from dms.dms import storage
 from dms.dms.doctype.gmp_document.gmp_document import (
-    TEMPLATE_FIELDS,
-    TEMPLATE_FIELD_KEYS,
     VALIDITY_YEARS_MAP,
-    _apply_watermark,
     _compute_sha256,
+    get_template_field_catalog,
+)
+from dms.dms.doctype.gmp_document.rendering import TEMPLATE_FIELD_KEYS, TEMPLATE_FIELDS
+from dms.dms.doctype.gmp_document.watermark import (
+    _apply_watermark,
     _register_overlay_font,
     _resolve_watermark_text,
-    get_template_field_catalog,
 )
 
 
 CONTROLLER = "dms.dms.doctype.gmp_document.gmp_document"
+RENDERING = "dms.dms.doctype.gmp_document.rendering"
+WATERMARK = "dms.dms.doctype.gmp_document.watermark"
 SETTINGS = "dms.dms.doctype.dms_settings.dms_settings"
 
 TEST_DEPT = "GMP-Test-QA Department"
@@ -903,7 +906,7 @@ class TestGMPDocument(FrappeTestCase):
 
         try:
             with patch(
-                f"{CONTROLLER}._register_overlay_font",
+                f"{WATERMARK}._register_overlay_font",
                 return_value=("DMSTestVera", "DMSTestVera"),
             ):
                 covered = _apply_watermark(base_path, "OBSOLETE")
@@ -920,7 +923,7 @@ class TestGMPDocument(FrappeTestCase):
 
     def _pin_font(self, doc, family="Vazir", installed=True):
         policy = {"enforce": True, "family": family, "preserve_symbols": True}
-        with patch(f"{CONTROLLER}._document_font_policy", return_value=policy), patch(
+        with patch(f"{RENDERING}._document_font_policy", return_value=policy), patch(
             f"{SETTINGS}.is_font_installed", return_value=installed
         ):
             doc._pin_render_font()
@@ -936,7 +939,7 @@ class TestGMPDocument(FrappeTestCase):
         self.assertEqual(pinned.render_font_family, "Vazir")
 
         changed = {"enforce": True, "family": "Changed Later", "preserve_symbols": False}
-        with patch(f"{CONTROLLER}._document_font_policy", return_value=changed), patch(
+        with patch(f"{RENDERING}._document_font_policy", return_value=changed), patch(
             f"{SETTINGS}.is_font_installed", return_value=True
         ):
             self.assertEqual(
@@ -955,7 +958,7 @@ class TestGMPDocument(FrappeTestCase):
     def test_enforcement_off_pins_template_fonts(self):
         doc = self._build_doc(document_name_en="GMP-Test-FontOff")
         doc.insert(ignore_permissions=True)
-        with patch(f"{CONTROLLER}._document_font_policy", return_value=None):
+        with patch(f"{RENDERING}._document_font_policy", return_value=None):
             doc._pin_render_font()
         self.assertIsNone(frappe.get_doc("GMP Document", doc.name)._render_font_policy())
 
@@ -1029,7 +1032,7 @@ class TestGMPDocument(FrappeTestCase):
         from reportlab.pdfbase import pdfmetrics
 
         policy = {"enforce": True, "family": "Vazirmatn", "preserve_symbols": True}
-        with patch(f"{CONTROLLER}._document_font_policy", return_value=policy), patch(
+        with patch(f"{WATERMARK}._document_font_policy", return_value=policy), patch(
             f"{SETTINGS}.resolve_font_file",
             side_effect=[self._reportlab_font("Vera.ttf"), self._reportlab_font("VeraBd.ttf")],
         ):
@@ -1400,7 +1403,7 @@ class TestGMPDocument(FrappeTestCase):
         from jinja2.exceptions import TemplateError
 
         from dms.dms.doctype.gmp_document.format_renderers import _render_cell_text
-        from dms.dms.doctype.gmp_document.gmp_document import _render_docx_template
+        from dms.dms.doctype.gmp_document.rendering import _render_docx_template
 
         payload = "{{ cycler.__init__.__globals__.os.getpid() }}"
         with self.assertRaises(TemplateError):
@@ -1414,7 +1417,7 @@ class TestGMPDocument(FrappeTestCase):
         from docxtpl import DocxTemplate
 
         from dms.dms.doctype.gmp_document.format_renderers import _render_cell_text
-        from dms.dms.doctype.gmp_document.gmp_document import _render_docx_template
+        from dms.dms.doctype.gmp_document.rendering import _render_docx_template
 
         path = self._docx_with(["{{ department_name }}", "{{ limit }}"])
         template = DocxTemplate(path)
@@ -1460,7 +1463,7 @@ class TestGMPDocument(FrappeTestCase):
         return content
 
     def test_an_attached_pdf_is_never_served_as_the_controlled_copy(self):
-        from dms.dms.doctype.gmp_document.gmp_document import _resolve_base_pdf_path
+        from dms.dms.doctype.gmp_document.downloads import _resolve_base_pdf_path
 
         doc = self._build_doc(document_name_en="GMP-Test-BasePdf-Lookup")
         doc.insert(ignore_permissions=True)
@@ -1474,7 +1477,7 @@ class TestGMPDocument(FrappeTestCase):
 
     def test_a_regeneration_inside_a_download_is_committed(self):
         """Downloads are GET requests, which Frappe rolls back."""
-        from dms.dms.doctype.gmp_document.gmp_document import _resolve_base_pdf_path
+        from dms.dms.doctype.gmp_document.downloads import _resolve_base_pdf_path
 
         doc = self._build_doc(document_name_en="GMP-Test-BasePdf-Regen")
         doc.insert(ignore_permissions=True)
@@ -1622,7 +1625,7 @@ class TestGMPDocument(FrappeTestCase):
 
     def test_files_of_earlier_releases_are_moved_into_storage(self):
         """Before 2.8.0 a document's files were File rows attached to it."""
-        from dms.dms.doctype.gmp_document.gmp_document import _adopt_legacy_files
+        from dms.dms.doctype.gmp_document.downloads import _adopt_legacy_files
 
         doc = self._build_doc(document_name_en="GMP-Test-Stored-Legacy")
         doc.insert(ignore_permissions=True)
@@ -1686,3 +1689,219 @@ class TestGMPDocument(FrappeTestCase):
 
         # Running it again finds nothing left to move.
         self.assertFalse(_adopt_legacy_files(doc))
+
+    # ------------------------------------------------------------------ #
+    #  Background re-renders                                             #
+    # ------------------------------------------------------------------ #
+
+    def _superseding_revision(self, title):
+        from dms.dms.doctype.gmp_document.gmp_document import create_revision
+
+        original = self._build_doc(document_name_en=title)
+        original.insert(ignore_permissions=True)
+        self._force_approved(original)
+        return original, frappe.get_doc("GMP Document", create_revision(original.name, "supersede"))
+
+    def test_superseding_queues_the_restamp_until_after_the_commit(self):
+        """The approver must not wait for a second LibreOffice run."""
+        original, rev = self._superseding_revision("GMP-Test-Bg-Supersede")
+        with patch(f"{RENDERING}.frappe.enqueue") as enqueue, patch(
+            f"{CONTROLLER}.GMPDocument._render_and_generate_pdf"
+        ) as render:
+            rev._obsolete_superseded_version()
+
+        render.assert_not_called()
+        self.assertEqual(enqueue.call_args.kwargs["docname"], original.name)
+        self.assertTrue(enqueue.call_args.kwargs["enqueue_after_commit"])
+        # The queued path must resolve to the job.
+        self.assertTrue(callable(frappe.get_attr(enqueue.call_args.args[0])))
+
+    def test_superseding_holds_when_the_queue_is_down(self):
+        original, rev = self._superseding_revision("GMP-Test-Bg-QueueDown")
+        with patch(f"{RENDERING}.frappe.enqueue", side_effect=ConnectionError("redis down")):
+            rev._obsolete_superseded_version()
+
+        original.reload()
+        self.assertEqual(original.workflow_status, "Obsolete")
+        self.assertEqual(cint(original.is_active), 0)
+
+    def test_a_failed_rerender_discards_its_partial_writes(self):
+        from dms.dms.doctype.gmp_document.gmp_document import rerender_document
+
+        doc = self._build_doc(document_name_en="GMP-Test-Bg-Partial")
+        doc.insert(ignore_permissions=True)
+        doc.db_set("is_active", 0, update_modified=False)
+        before = frappe.db.get_value("GMP Document", doc.name, "file_integrity_hash")
+
+        def render(self_doc):
+            self_doc.db_set("file_integrity_hash", "partial", update_modified=False)
+            raise RuntimeError("disk full")
+
+        with patch(
+            f"{CONTROLLER}.GMPDocument._render_and_generate_pdf", autospec=True, side_effect=render
+        ):
+            rerender_document(doc.name, "test re-render")
+
+        stored = frappe.db.get_value(
+            "GMP Document", doc.name, ["file_integrity_hash", "is_active"], as_dict=True
+        )
+        self.assertEqual(stored.file_integrity_hash, before)
+        self.assertEqual(cint(stored.is_active), 0, "the status change stands")
+
+    # ------------------------------------------------------------------ #
+    #  Parent / child tree                                               #
+    # ------------------------------------------------------------------ #
+
+    def _tree_doc(self, title, parent=None):
+        doc = self._build_doc(document_name_en=f"GMP-Test-Tree-{title}", parent_gmp_document=parent)
+        doc.insert(ignore_permissions=True)
+        return doc
+
+    def _descendants(self, name):
+        from frappe.utils.nestedset import get_descendants_of
+
+        return sorted(get_descendants_of("GMP Document", name, ignore_permissions=True))
+
+    def _assert_tree_is_sound(self):
+        """Every position used once, and every child inside its parent."""
+        rows = {
+            r.name: r
+            for r in frappe.get_all("GMP Document", fields=["name", "lft", "rgt", "parent_gmp_document"])
+        }
+        positions = [p for r in rows.values() for p in (r.lft, r.rgt)]
+        self.assertEqual(len(positions), len(set(positions)))
+        for row in rows.values():
+            self.assertLess(row.lft, row.rgt)
+            if row.parent_gmp_document:
+                parent = rows[row.parent_gmp_document]
+                self.assertTrue(parent.lft < row.lft and row.rgt < parent.rgt, row.name)
+
+    def test_children_are_found_under_their_parent(self):
+        policy = self._tree_doc("Policy")
+        sop = self._tree_doc("Sop", policy.name)
+        form = self._tree_doc("Form", sop.name)
+        other = self._tree_doc("Other")
+
+        self.assertEqual(self._descendants(policy.name), sorted([sop.name, form.name]))
+        self.assertEqual(self._descendants(other.name), [])
+        self.assertEqual(frappe.db.get_value("GMP Document", policy.name, "is_group"), 1)
+        self._assert_tree_is_sound()
+
+        # Moving a branch takes its children along.
+        sop = frappe.get_doc("GMP Document", sop.name)
+        sop.parent_gmp_document = other.name
+        sop.save(ignore_permissions=True)
+        self.assertEqual(self._descendants(policy.name), [])
+        self.assertEqual(self._descendants(other.name), sorted([sop.name, form.name]))
+        self._assert_tree_is_sound()
+
+    def test_saving_a_form_opened_earlier_keeps_the_tree(self):
+        """Adding children shifts everyone's position without touching
+        `modified`, so a stale copy passes Frappe's timestamp check."""
+        parent = self._tree_doc("StaleParent")
+        stale = frappe.get_doc("GMP Document", parent.name)
+        child = self._tree_doc("StaleChild", parent.name)
+
+        stale.gmp_impact = "Critical"
+        stale.save(ignore_permissions=True)
+        self.assertEqual(self._descendants(parent.name), [child.name])
+        self.assertEqual(frappe.db.get_value("GMP Document", parent.name, "is_group"), 1)
+        self._assert_tree_is_sound()
+
+    def test_a_parent_can_be_approved_without_ticking_is_group(self):
+        parent = self._tree_doc("ApproveParent")
+        self._tree_doc("ApproveChild", parent.name)
+        frappe.db.set_value("GMP Document", parent.name, "is_group", 0, update_modified=False)
+        doc = frappe.get_doc("GMP Document", parent.name)
+        doc.save(ignore_permissions=True)
+        self.assertEqual(cint(doc.is_group), 1)
+
+    def test_loops_and_retired_parents_are_refused(self):
+        parent = self._tree_doc("LoopParent")
+        child = self._tree_doc("LoopChild", parent.name)
+        for bad in (parent.name, child.name):
+            doc = frappe.get_doc("GMP Document", parent.name)
+            doc.parent_gmp_document = bad
+            self.assertRaises(frappe.ValidationError, doc.save, ignore_permissions=True)
+
+        frappe.db.set_value("GMP Document", parent.name, "workflow_status", "Obsolete")
+        late = self._build_doc(document_name_en="GMP-Test-Tree-Late", parent_gmp_document=parent.name)
+        self.assertRaises(frappe.ValidationError, late.insert, ignore_permissions=True)
+        # A child already there stays editable.
+        frappe.get_doc("GMP Document", child.name).save(ignore_permissions=True)
+
+    def test_children_follow_a_revised_parent(self):
+        from dms.dms.doctype.gmp_document.gmp_document import create_revision
+
+        top = self._tree_doc("Top")
+        parent = self._tree_doc("Revised", top.name)
+        child = self._tree_doc("Child", parent.name)
+        retired = self._tree_doc("RetiredChild", parent.name)
+        self._force_approved(parent)
+        self._force_approved(child)
+        frappe.db.set_value("GMP Document", retired.name, "workflow_status", "Obsolete")
+
+        revision = frappe.get_doc("GMP Document", create_revision(parent.name, "new version"))
+        self.assertEqual(revision.parent_gmp_document, top.name)
+        # Nothing moves while the revision is a draft.
+        self.assertEqual(self._descendants(parent.name), sorted([child.name, retired.name]))
+
+        # The draft cannot hang under the documents it is about to take over.
+        revision.parent_gmp_document = child.name
+        self.assertRaises(frappe.ValidationError, revision.save, ignore_permissions=True)
+
+        revision = frappe.get_doc("GMP Document", revision.name)
+        revision._adopt_children_of_predecessor()
+        self.assertEqual(self._descendants(revision.name), [child.name])
+        self.assertEqual(self._descendants(parent.name), [retired.name])
+        self._assert_tree_is_sound()
+
+    def test_rebuild_places_old_documents_and_cuts_loops(self):
+        from dms.dms.doctype.gmp_document.hierarchy import rebuild_hierarchy
+
+        root = self._tree_doc("OldRoot")
+        leaf = self._tree_doc("OldLeaf", root.name)
+        one, two = self._tree_doc("LoopOne"), self._tree_doc("LoopTwo")
+        # The state every site is in before 3.0.0, plus a loop.
+        table = frappe.qb.DocType("GMP Document")
+        frappe.qb.update(table).set(table.lft, 0).set(table.rgt, 0).set(table.is_group, 0).run()
+        frappe.db.set_value("GMP Document", one.name, "parent_gmp_document", two.name)
+        frappe.db.set_value("GMP Document", two.name, "parent_gmp_document", one.name)
+
+        cut = rebuild_hierarchy()
+        self.assertEqual(len(cut), 1)
+        self.assertIn(cut[0], (one.name, two.name))
+        self.assertEqual(self._descendants(root.name), [leaf.name])
+        self._assert_tree_is_sound()
+        self.assertEqual(rebuild_hierarchy(), [], "running it again changes nothing")
+
+    # ------------------------------------------------------------------ #
+    #  Watermarked output                                                #
+    # ------------------------------------------------------------------ #
+
+    def test_watermark_covers_every_page_and_stays_compressed(self):
+        from pypdf import PdfReader
+        from reportlab.lib.pagesizes import A4, landscape
+        from reportlab.pdfgen import canvas
+
+        path = os.path.join(tempfile.mkdtemp(), "base.pdf")
+        self.addCleanup(shutil.rmtree, os.path.dirname(path), True)
+        c = canvas.Canvas(path, pageCompression=1)
+        sizes = [A4, landscape(A4)] * 5
+        for number, size in enumerate(sizes):
+            c.setPageSize(size)
+            for line in range(40):
+                c.drawString(40, 40 + line * 12, f"page {number} line {line} of the controlled text")
+            c.showPage()
+        c.save()
+
+        output = _apply_watermark(path, "OBSOLETE", footer_text="Printed today")
+        pages = PdfReader(BytesIO(output)).pages
+        self.assertEqual(len(pages), len(sizes))
+        for number, (page, size) in enumerate(zip(pages, sizes)):
+            text = page.extract_text()
+            self.assertIn(f"page {number} line 39", text)
+            self.assertIn("OBSOLETE", text)
+            self.assertIn("Printed today", text)
+            self.assertAlmostEqual(float(page.mediabox.width), size[0], delta=1)
+        self.assertLess(len(output), 2 * os.path.getsize(path))

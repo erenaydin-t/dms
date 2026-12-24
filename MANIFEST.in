@@ -11,4 +11,5 @@ recursive-include dms *.png
 recursive-include dms *.py
 recursive-include dms *.svg
 recursive-include dms *.txt
+recursive-include dms *.vue
 recursive-exclude dms *.pyc

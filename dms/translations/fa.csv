@@ -1,0 +1,237 @@
+My work,کارهای من
+All documents,همه اسناد
+Structure,ساختار
+Document Center,مرکز اسناد
+Your entries are not saved yet. Leave without saving?,اطلاعات واردشده هنوز ذخیره نشده است. بدون ذخیره خارج می‌شوید؟
+The upload failed. Check your connection and try again.,بارگذاری انجام نشد. اتصال خود را بررسی و دوباره تلاش کنید.
+The server returned status {0}.,سرور وضعیت {0} را برگرداند.
+In force,معتبر
+Not yet in force,در انتظار اجرا
+In approval,در حال تأیید
+Returned,برگشت‌خورده
+Obsolete,منسوخ
+Cancelled revision,بازنگری لغوشده
+Finish the draft and send it for approval,پیش‌نویس را کامل و برای تأیید ارسال کنید
+Make the requested changes and send it again,تغییرات خواسته‌شده را انجام دهید و دوباره ارسال کنید
+Approve as supervisor,به‌عنوان سرپرست تأیید کنید
+Review the content,محتوا را بررسی کنید
+QA check: approve or delegate,بررسی QA: تأیید یا ارجاع
+Your turn in the QA review,نوبت شما در بررسی QA
+Validate regulatory compliance,انطباق با الزامات رگولاتوری را تأیید کنید
+Approve as manager,به‌عنوان مدیر تأیید کنید
+"Final QA check, then publish",بررسی نهایی QA و سپس انتشار
+Search by ID or title,جستجو با شناسه یا عنوان
+Documents under {0},اسناد زیرمجموعه {0}
+{0} under it,{0} سند زیرمجموعه
+Show more,نمایش بیشتر
+Set when sent,هنگام ارسال تعیین می‌شود
+Not reached,به این مرحله نرسید
+Handed over {0},تحویل‌شده {0}
+Handed over {0}.,تحویل‌شده {0}.
+approved,تأیید کرد
+reviewing now,در حال بررسی
+next in line,در نوبت
+skipped,رد شد از نوبت
+returned it,برگشت داد
+"QA reviewers, in order:",بررسی‌کنندگان QA به ترتیب:
+Type to search,برای جستجو بنویسید
+Nothing found,چیزی یافت نشد
+Next review {0},بازنگری بعدی {0}
+"Waiting on {0}, {1}",در انتظار {0}، {1}
+In force since {0},معتبر از {0}
+In force from {0},معتبر از {0}
+"{0} is not a Word, Excel or Visio file (.docx, .xlsx, .vsdx).","{0} فایل Word، Excel یا Visio نیست (.docx, .xlsx, .vsdx)."
+{0} is larger than the {1} MB this site accepts.,حجم {0} بیشتر از {1} مگابایت مجاز این سایت است.
+Drop your file here,فایل را اینجا رها کنید
+Replace file,جایگزینی فایل
+Choose file,انتخاب فایل
+"Word, Excel or Visio: .docx, .xlsx, .vsdx","فایل Word، Excel یا Visio: .docx, .xlsx, .vsdx"
+Start a new version of {0},شروع نسخه جدید {0}
+"The approvers are asked one after the other. You cannot edit the document while it is in approval, unless it is returned to you.",تأییدکنندگان یکی پس از دیگری سند را بررسی می‌کنند. تا وقتی سند در حال تأیید است نمی‌توانید آن را ویرایش کنید، مگر اینکه به شما برگردانده شود.
+"This is the final approval. The PDF is created and signed, which can take up to a minute.",این تأیید نهایی است. فایل PDF ساخته و امضا می‌شود که ممکن است تا یک دقیقه طول بکشد.
+"Your name and the time are recorded, and the next approver is asked.",نام شما و زمان تأیید ثبت می‌شود و سند به تأییدکننده بعدی می‌رسد.
+"The document goes back a step, and the person who has to change it sees your reason.",سند یک مرحله برمی‌گردد و کسی که باید آن را تغییر دهد دلیل شما را می‌بیند.
+The QA review stops and the document returns to the QA supervisor.,بررسی QA متوقف می‌شود و سند به سرپرست QA برمی‌گردد.
+The draft is closed and kept as a record. The version in force does not change. This cannot be undone.,پیش‌نویس بسته و به‌عنوان سابقه نگهداری می‌شود. نسخه معتبر تغییری نمی‌کند. این کار برگشت‌پذیر نیست.
+"The reviewers are asked one after the other, in this order.",بررسی‌کنندگان به همین ترتیب و یکی پس از دیگری سند را بررسی می‌کنند.
+"Your name and the time are recorded, and the next reviewer is asked.",نام شما و زمان تأیید ثبت می‌شود و سند به بررسی‌کننده بعدی می‌رسد.
+The document goes back to the QA supervisor with your reason.,سند همراه با دلیل شما به سرپرست QA برمی‌گردد.
+The next reviewer in line is asked instead. Your reason is recorded.,سند به بررسی‌کننده بعدی در صف می‌رسد. دلیل شما ثبت می‌شود.
+You get a draft to work on. {0} stays in force until the new version is approved.,یک پیش‌نویس برای شما ساخته می‌شود. {0} تا تأیید نسخه جدید معتبر می‌ماند.
+It comes into force on {0}.,از تاریخ {0} معتبر می‌شود.
+It comes into force today.,از امروز معتبر می‌شود.
+{0} then becomes obsolete.,سپس {0} منسوخ می‌شود.
+"What changes, and why?",چه چیزی و چرا تغییر می‌کند؟
+Comment (optional),توضیح (اختیاری)
+{0}: done,{0}: انجام شد
+You are acting for {0}. This is recorded on the document.,شما به‌جای {0} اقدام می‌کنید. این موضوع روی سند ثبت می‌شود.
+Reviewer {0},بررسی‌کننده {0}
+Add another reviewer,افزودن بررسی‌کننده دیگر
+Working…,در حال انجام…
+Create the draft,ایجاد پیش‌نویس
+Waiting for me,در انتظار من
+Drafts,پیش‌نویس‌ها
+Review due,موعد بازنگری
+Any type,همه انواع
+Any department,همه واحدها
+The documents could not be loaded.,اسناد بارگیری نشدند.
+Try again,تلاش دوباره
+No documents match. Try another word or remove a filter.,سندی پیدا نشد. کلمه دیگری را امتحان یا یک فیلتر را حذف کنید.
+Delegate the QA review,ارجاع بررسی QA
+Approve my QA review,تأیید بررسی QA من
+Return to QA supervisor,برگشت به سرپرست QA
+Skip current reviewer,رد شدن از بررسی‌کننده فعلی
+This version is in force,این نسخه معتبر است
+Next review by {0}. It expires on {1}.,بازنگری بعدی تا {0}. تاریخ انقضا {1}.
+"Approved, in force from {0}",تأییدشده، معتبر از {0}
+Until then {0} stays in force.,تا آن زمان {0} معتبر می‌ماند.
+Until then it must not be used.,تا آن زمان نباید استفاده شود.
+This version is obsolete,این نسخه منسوخ است
+It is kept as a record and must not be used.,به‌عنوان سابقه نگهداری می‌شود و نباید استفاده شود.
+This revision was cancelled,این بازنگری لغو شده است
+It is kept as a record. {0} was not changed by it.,به‌عنوان سابقه نگهداری می‌شود و تغییری در {0} ایجاد نکرده است.
+It has been waiting for you since {0}.,از {0} در انتظار شماست.
+Waiting on {0},در انتظار {0}
+Not assigned yet,هنوز به کسی واگذار نشده است
+{0} returned it: {1},{0} آن را برگرداند: {1}
+Prepared by,تهیه‌کننده
+Document owner,مالک سند
+GMP impact,اثر GMP
+Valid for,مدت اعتبار
+Training required,نیاز به آموزش
+Effective date,تاریخ اجرا
+Expiry date,تاریخ انقضا
+Reason for change,دلیل تغییر
+Download failed,دانلود انجام نشد
+{0} could not be opened.,{0} باز نشد.
+Belongs under,زیرمجموعه
+A new version is being prepared:,نسخه جدید در حال تهیه است:
+It was replaced by,جایگزین آن:
+The next version is already approved:,نسخه بعدی تأیید شده است:
+Make the changes,انجام تغییرات
+Continue editing,ادامه ویرایش
+Start a new version,شروع نسخه جدید
+Preparing…,در حال آماده‌سازی…
+"PDF, uncontrolled copy",PDF، نسخه کنترل‌نشده
+"PDF, plain",PDF، ساده
+Clean source file,فایل مبدأ نهایی
+Uploaded template,قالب بارگذاری‌شده
+The PDF is created when the document is published.,فایل PDF هنگام انتشار سند ساخته می‌شود.
+Belongs under this document ({0}),زیرمجموعه این سند ({0})
+Refers to,ارجاع به
+Referred to by,ارجاع‌شده در
+Other versions,نسخه‌های دیگر
+Version {0},نسخه {0}
+Open the full form,باز کردن فرم کامل
+"for comments, the change log and every field.",برای دیدن نظرها، تاریخچه تغییرات و همه فیلدها.
+What is it?,مشخصات سند
+Check and send,بررسی و ارسال
+Directly affects product quality or patient safety,اثر مستقیم بر کیفیت محصول یا ایمنی بیمار
+Affects a GMP process or record,اثر بر یک فرایند یا سابقه GMP
+Little or no effect on quality,اثر کم یا بدون اثر بر کیفیت
+Required,الزامی است
+The upload is still running,بارگذاری هنوز ادامه دارد
+"Choose a document and a relation in every row, or remove the row.",در هر سطر یک سند و نوع ارتباط را انتخاب یا سطر را حذف کنید.
+The approvers could not be checked.,بررسی تأییدکنندگان انجام نشد.
+{0} was sent to {1},{0} برای {1} ارسال شد
+{0} is saved as a draft,{0} به‌صورت پیش‌نویس ذخیره شد
+English title,عنوان انگلیسی
+Persian title,عنوان فارسی
+In force from,معتبر از
+the day it is approved,روز تأیید
+Nothing,هیچ‌کدام
+This document cannot be edited here.,این سند را نمی‌توان اینجا ویرایش کرد.
+Back to my work,بازگشت به کارهای من
+New document,سند جدید
+Step {0} of {1},گام {0} از {1}
+"This is a new version of {0}, which stays in force until this one is approved. Upload the changed file in step 3.",این نسخه جدید {0} است که تا تأیید این نسخه معتبر می‌ماند. فایل تغییریافته را در گام ۳ بارگذاری کنید.
+{0} asked for changes: {1},{0} خواستار تغییر شده است: {1}
+Type of document,نوع سند
+Choose a type,نوع را انتخاب کنید
+No document types exist yet. Ask a DMS Manager to add them under GMP Document Type.,هنوز نوع سندی تعریف نشده است. از DMS Manager بخواهید آن‌ها را در GMP Document Type اضافه کند.
+The document ID will be,شناسه سند:
+Type and department are part of the ID and cannot change.,نوع و واحد بخشی از شناسه‌اند و تغییر نمی‌کنند.
+Counted from the effective date. The next review is due one month before it ends.,از تاریخ اجرا محاسبه می‌شود. موعد بازنگری بعدی یک ماه پیش از پایان آن است.
+Staff must be trained on this document,کارکنان باید برای این سند آموزش ببینند
+"Set the effective date myself, instead of the day it is approved",تاریخ اجرا را خودم تعیین می‌کنم، نه روز تأیید
+Source file,فایل مبدأ
+Tags such as {{ docname }} in the file are filled in when the document is published.,تگ‌هایی مانند {{ docname }} در فایل هنگام انتشار سند پر می‌شوند.
+Decides which document details your tags are filled with.,تعیین می‌کند تگ‌ها با کدام مشخصات سند پر شوند.
+Both are optional. Continue if this document stands on its own.,هر دو اختیاری‌اند. اگر سند مستقل است، ادامه دهید.
+"The parent document, for example the SOP a form is used with.",سند بالادستی، مثلاً SOP مربوط به یک فرم.
+Add a document,افزودن سند
+Something is missing here.,این بخش کامل نیست.
+Who will approve,چه کسانی تأیید می‌کنند
+Checking…,در حال بررسی…
+You can save the draft and send it once this is fixed.,می‌توانید پیش‌نویس را ذخیره و پس از رفع این مشکل ارسال کنید.
+Saving…,در حال ذخیره…
+Save as draft,ذخیره پیش‌نویس
+Sending…,در حال ارسال…
+Send for approval,ارسال برای تأیید
+How the documents belong together,اسناد چگونه به هم مربوط‌اند
+Open a document to see what belongs under it. You set a document's parent in step 4 when you create or revise it.,برای دیدن زیرمجموعه هر سند آن را باز کنید. سند بالادستی در گام ۴ ایجاد یا بازنگری تعیین می‌شود.
+The structure could not be loaded.,ساختار بارگیری نشد.
+There are no documents in use yet.,هنوز سندی در حال استفاده نیست.
+Review due in 60 days,بازنگری تا ۶۰ روز آینده
+Your documents could not be loaded.,اسناد شما بارگیری نشدند.
+Create your first controlled document,اولین سند تحت کنترل خود را ایجاد کنید
+Describe it,مشخصات را وارد کنید
+"Type, department and title. The ID is assigned for you.",نوع، واحد و عنوان. شناسه خودکار اختصاص می‌یابد.
+Add the file,فایل را اضافه کنید
+"Upload the Word, Excel or Visio source.",فایل مبدأ Word، Excel یا Visio را بارگذاری کنید.
+Send it,ارسال کنید
+"The approvers are asked in turn, and you can follow where it is.",تأییدکنندگان به نوبت بررسی می‌کنند و شما می‌بینید سند کجاست.
+Waiting for you ({0}),در انتظار شما ({0})
+Nothing is waiting for you,موردی در انتظار شما نیست
+"Documents that need your approval or changes appear here, longest waiting first.",اسنادی که به تأیید یا تغییر شما نیاز دارند اینجا نمایش داده می‌شوند؛ قدیمی‌ترین‌ها در ابتدا.
+Your documents in approval,اسناد شما در حال تأیید
+Review due soon,موعد بازنگری نزدیک
+Preparer,تهیه‌کننده
+Supervisor,سرپرست
+QA Supervisor,سرپرست QA
+Regulatory Manager,مدیر رگولاتوری
+QA Approver,تأییدکننده QA
+This action is no longer available. Reload the document.,این اقدام دیگر ممکن نیست. سند را دوباره بارگیری کنید.
+You do not have permission to create a GMP Document.,شما اجازه ایجاد GMP Document ندارید.
+You cannot send this document for approval.,شما نمی‌توانید این سند را برای تأیید ارسال کنید.
+{0} was changed after you opened it. Reload it and check the changes first.,{0} پس از باز کردن شما تغییر کرده است. ابتدا آن را دوباره بارگیری و تغییرات را بررسی کنید.
+{0} cannot be edited now: it is {1}.,{0} اکنون قابل ویرایش نیست: وضعیت آن {1} است.
+{0} cannot sign yet: {1}.,{0} هنوز نمی‌تواند امضا کند: {1}.
+Unknown status filter: {0},فیلتر وضعیت ناشناخته: {0}
+A document cannot be its own parent.,یک سند نمی‌تواند بالادستی خودش باشد.
+{0} is no longer in force ({1}). Choose the current version as the parent.,{0} دیگر معتبر نیست ({1}). نسخه جاری را به‌عنوان سند بالادستی انتخاب کنید.
+"{0} cannot be the parent: it is, or belongs under, a version of {1} itself.",{0} نمی‌تواند سند بالادستی باشد: خود آن یا بالادستی آن نسخه‌ای از {1} است.
+Open in Document Center,باز کردن در مرکز اسناد
+Critical,بحرانی
+2 Years,۲ سال
+3 Years,۳ سال
+5 Years,۵ سال
+Supersedes,جایگزین
+Derived From,برگرفته از
+Related To,مرتبط با
+Pending Supervisor Approval,در انتظار تأیید سرپرست
+Pending QA Supervisor,در انتظار سرپرست QA
+QA Review In Progress,بررسی QA در جریان است
+Pending Regulatory Validation,در انتظار تأیید رگولاتوری
+Pending Manager Approval,در انتظار تأیید مدیر
+Pending Final QA Approval,در انتظار تأیید نهایی QA
+Revision Requested,نیازمند تغییر
+Revision Cancelled,بازنگری لغوشده
+Submit for Approval,ارسال برای تأیید
+Approve (Supervisor),تأیید (سرپرست)
+Approve as Reviewer,تأیید به‌عنوان بررسی‌کننده
+Approve (QA Supervisor),تأیید (سرپرست QA)
+Validate (Regulatory),تأیید (رگولاتوری)
+Approve (Manager),تأیید (مدیر)
+Return to Preparer,برگشت به تهیه‌کننده
+Return to Supervisor,برگشت به سرپرست
+Return to Reviewer,برگشت به بررسی‌کننده
+Return to QA Supervisor,برگشت به سرپرست QA
+Return to Regulatory,برگشت به رگولاتوری
+Return to Manager,برگشت به مدیر
+Recall Delegation,لغو ارجاع
+Cancel Revision,لغو بازنگری
+Validity and impact,اعتبار و اثر
+Related documents,اسناد مرتبط
+Next step,گام بعدی
+Remove row,حذف سطر

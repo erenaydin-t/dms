@@ -20,6 +20,7 @@
 | DocType | `GMP Document Type` | مرجع کدهای نوع سند (SOP، WI، FRM و…) — نام رکورد همان کد داخل شناسه است |
 | DocType | `GMP Word Template` | پروفایل نگاشت تگ‌ها: اتصال تگ‌های سفارشی قالب به فیلدهای سیستم |
 | DocType | `GMP Document Reference` (جدول فرزند) | ارجاع‌های متقابل میان مستندات |
+| Page | `dms-center` (مرکز اسناد) | صفحه کار روزانه: کارهای من، جستجو، ساختار درختی و ایجاد گام‌به‌گام سند |
 | Workflow | `GMP Document Workflow` | گردش‌کار بومی فراپه؛ **باید همیشه فعال (Active) باشد** |
 | Scheduler | `activate_effective_documents` (روزانه) | فعال‌سازی مستندات دارای تاریخ اجرای آینده در موعد مقرر |
 | Scheduler | `expire_gmp_documents` (روزانه) | منسوخ‌کردن مستندات پس از تاریخ انقضا |

@@ -18,6 +18,11 @@ frappe.ui.form.on("GMP Document", {
         add_qa_queue_ui(frm);
         render_reference_tree(frm);
         show_stored_file_name(frm);
+        if (!frm.is_new()) {
+            frm.page.add_menu_item(__("Open in Document Center"), () =>
+                frappe.set_route("dms-center", "document", frm.doc.name)
+            );
+        }
     },
 
     set_effective_date(frm) {
@@ -855,14 +860,28 @@ function render_reference_tree(frm) {
 
     if (frm.is_new()) return;
 
+    const draw = (tree) => {
+        const container = $('<div class="dms-ref-tree" style="padding:8px 0;"></div>');
+        _render_tree_node(tree, container, 0);
+        wrapper.append(container);
+    };
+
+    // Nothing referenced: the tree is this document alone, so don't ask.
+    if (!(frm.doc.references || []).length) {
+        const { name, document_name_en: title } = frm.doc;
+        draw({ name, label: title ? `${name} — ${title}` : name, children: [] });
+        return;
+    }
+
+    const docname = frm.doc.name;
     frappe.call({
         method: 'dms.dms.doctype.gmp_document.gmp_document.get_document_reference_tree',
-        args: { docname: frm.doc.name, depth: 4 },
+        args: { docname, depth: 4 },
         callback(r) {
-            if (!r.message) return;
-            const container = $('<div class="dms-ref-tree" style="padding:8px 0;"></div>');
-            _render_tree_node(r.message, container, 0);
-            wrapper.append(container);
+            // The user may have moved on to another document meanwhile.
+            if (!r.message || frm.doc.name !== docname) return;
+            wrapper.empty();
+            draw(r.message);
         },
     });
 }

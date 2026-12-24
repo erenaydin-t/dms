@@ -234,7 +234,9 @@ def stamp_pdf(pdf_bytes, placements):
 
     reader = PdfReader(io.BytesIO(pdf_bytes))
     writer = PdfWriter()
-    for idx, page in enumerate(reader.pages):
+    for idx, source_page in enumerate(reader.pages):
+        # Merged on the writer's page: pypdf 7 refuses to modify a reader's.
+        page = writer.add_page(source_page)
         for pl in by_page.get(idx, []):
             if not pl.get("image") or not os.path.exists(pl["image"]):
                 continue
@@ -250,7 +252,6 @@ def stamp_pdf(pdf_bytes, placements):
             c.save()
             buf.seek(0)
             page.merge_page(PdfReader(buf).pages[0])
-        writer.add_page(page)
 
     out = io.BytesIO()
     writer.write(out)

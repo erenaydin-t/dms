@@ -18,6 +18,17 @@ from frappe.tests.utils import FrappeTestCase
 
 from dms.dms import storage
 from dms.dms.doctype.gmp_document.gmp_document import (
+    complete_qa_review,
+    create_revision,
+    delegate_qa_review,
+    get_approval_progress,
+    get_my_pending_count,
+    has_permission,
+    set_return_reason,
+    skip_qa_reviewer,
+)
+from dms.dms.doctype.gmp_document.permissions import _user_departments
+from dms.dms.doctype.gmp_document.states import (
     PROXY_ROLE,
     QA_APPROVED,
     QA_AWAITING,
@@ -33,15 +44,6 @@ from dms.dms.doctype.gmp_document.gmp_document import (
     WF_QA_IN_PROGRESS,
     WF_REVISION,
     WF_UNDER_REVIEW,
-    _user_departments,
-    complete_qa_review,
-    create_revision,
-    delegate_qa_review,
-    get_approval_progress,
-    get_my_pending_count,
-    has_permission,
-    set_return_reason,
-    skip_qa_reviewer,
 )
 from dms.install import _ensure_gmp_workflow, _ensure_role, restore_workflow_defaults
 
@@ -898,7 +900,10 @@ class TestWorkflowChain(FrappeTestCase):
         return doc
 
     def test_initiator_creates_a_draft_with_their_own_permissions(self):
-        attachment = self._dummy_attachment("GMP-Chain-Perm-Create").file_url
+        # Uploaded by the author: nobody may attach a file they cannot open.
+        attachment = self._as(
+            PREPARER, lambda: self._dummy_attachment("GMP-Chain-Perm-Create").file_url
+        )
 
         def create():
             doc = frappe.new_doc("GMP Document")

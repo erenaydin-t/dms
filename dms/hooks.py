@@ -80,8 +80,8 @@ has_permission = {
 # Daily sweeps. Activation first: a future-dated approved document whose
 # effective_date arrives today becomes the effective version (retiring its
 # predecessor) before the expiry filter evaluates; the expiry sweep then
-# obsoletes documents past their expiry_date and re-stamps their base PDF
-# with the QA-rejected stamp. See activate_effective_documents() /
+# obsoletes documents past their expiry_date and queues the re-stamp of their
+# base PDF with the QA-rejected stamp. See activate_effective_documents() /
 # expire_gmp_documents().
 scheduler_events = {
     "daily": [

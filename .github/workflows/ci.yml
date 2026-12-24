@@ -145,10 +145,10 @@ jobs:
           # per-module runs cover the whole DMS suite (controller, permission/
           # visibility model, reference tree, approval chain and QA queue, font
           # enforcement, the LibreOffice DOCX->PDF end-to-end pipeline, and the
-          # local/S3 file storage).
+          # local/S3 file storage, and the Document Center page).
           # --skip-before-tests skips ERPNext's setup-wizard bootstrap, which
           # the DMS suite does not need. Every test_*.py module must be listed.
-          for m in test_gmp_document test_font_enforcement test_permissions test_workflow_chain test_e2e_pdf test_storage; do
+          for m in test_gmp_document test_font_enforcement test_permissions test_workflow_chain test_e2e_pdf test_storage test_dms_center; do
             echo "::group::run-tests $m"
             docker compose exec -T backend bench --site test_site \
               run-tests --module "dms.dms.doctype.gmp_document.$m" --skip-before-tests

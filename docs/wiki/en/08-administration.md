@@ -29,7 +29,7 @@ Two consequences worth knowing:
 
   This re-asserts the module's states, transitions, conditions, roles and routing, and drops the transitions of retired chains. **It will overwrite your customisations to those rows** — that is the point of it. Rows you added by hand are left alone. Rename roles for display via **Translation** records, never by renaming the Role.
 
-The controller keys off `workflow_status` *values*, so renaming a state in the workflow without remapping the `WF_*` constants in `gmp_document.py` will break the audit stamping for that stage. Adding states, actions and routing of your own is safe.
+The controller keys off `workflow_status` *values*, so renaming a state in the workflow without remapping the `WF_*` constants in `states.py` will break the audit stamping for that stage. Adding states, actions and routing of your own is safe.
 
 ## Document font (Persian / RTL)
 

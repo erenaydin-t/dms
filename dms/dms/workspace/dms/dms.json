@@ -1,6 +1,6 @@
 {
  "charts": [],
- "content": "[{\"id\":\"hdr-shortcuts\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Your Shortcuts</b></span>\",\"col\":12}},{\"id\":\"sc-gmp-list\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"GMP Documents\",\"col\":3}},{\"id\":\"sc-gmp-tree\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Document Tree\",\"col\":3}},{\"id\":\"sc-dept\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Departments\",\"col\":3}},{\"id\":\"sp-1\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"hdr-masters\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Masters & Reports</b></span>\",\"col\":12}},{\"id\":\"card-docs\",\"type\":\"card\",\"data\":{\"card_name\":\"Documents\",\"col\":4}},{\"id\":\"card-config\",\"type\":\"card\",\"data\":{\"card_name\":\"Configuration\",\"col\":4}}]",
+ "content": "[{\"id\":\"hdr-shortcuts\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Your Shortcuts</b></span>\",\"col\":12}},{\"id\":\"sc-center\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Document Center\",\"col\":3}},{\"id\":\"sc-gmp-list\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"GMP Documents\",\"col\":3}},{\"id\":\"sc-gmp-tree\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Document Tree\",\"col\":3}},{\"id\":\"sc-dept\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Departments\",\"col\":3}},{\"id\":\"sp-1\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"hdr-masters\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Masters & Reports</b></span>\",\"col\":12}},{\"id\":\"card-docs\",\"type\":\"card\",\"data\":{\"card_name\":\"Documents\",\"col\":4}},{\"id\":\"card-config\",\"type\":\"card\",\"data\":{\"card_name\":\"Configuration\",\"col\":4}}]",
  "creation": "2026-04-26 00:00:00.000000",
  "custom_blocks": [],
  "docstatus": 0,
@@ -19,6 +19,17 @@
    "link_count": 0,
    "onboard": 1,
    "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Document Center",
+   "link_count": 0,
+   "link_to": "dms-center",
+   "link_type": "Page",
+   "onboard": 1,
+   "type": "Link"
   },
   {
    "dependencies": "",
@@ -84,7 +95,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-07-27 14:00:00.000000",
+ "modified": "2026-12-24 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "DMS",
  "name": "DMS",
@@ -97,6 +108,12 @@
  "roles": [],
  "sequence_id": 1.5,
  "shortcuts": [
+  {
+   "color": "Blue",
+   "label": "Document Center",
+   "link_to": "dms-center",
+   "type": "Page"
+  },
   {
    "color": "Green",
    "doc_view": "List",

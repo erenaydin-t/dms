@@ -17,6 +17,7 @@
  "fields": [
   {
    "fieldname": "reviewer",
+   "search_index": 1,
    "fieldtype": "Link",
    "ignore_user_permissions": 1,
    "in_list_view": 1,
@@ -70,7 +71,7 @@
  ],
  "istable": 1,
  "links": [],
- "modified": "2026-07-18 00:00:00.000000",
+ "modified": "2026-12-24 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "DMS",
  "name": "GMP QA Review",

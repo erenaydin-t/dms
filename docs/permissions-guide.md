@@ -136,7 +136,8 @@ Quick checks an admin can run:
 
 ## 5. Tuning the policy (for developers)
 
-All knobs are in `dms/dms/doctype/gmp_document/gmp_document.py`:
+All knobs are in `dms/dms/doctype/gmp_document/permissions.py`, except the role set, which
+is in `states.py` next to it:
 
 - **`UNRESTRICTED_ROLES`** — the set of roles that bypass department scoping.
   Add/remove a role here to change who is a "full access" user.

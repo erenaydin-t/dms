@@ -1,5 +1,19 @@
 # User Guide — Step by Step
 
+## The Document Center
+
+Open **Document Center** from the DMS workspace, or from the GMP Document list. It covers the daily work; the sections below describe the same work in the full form, which stays available.
+
+- **My work** — what is waiting for you, longest waiting first. Open a document to see your buttons, such as *Approve* or *Return*. You are only offered steps that are yours.
+- **All documents** — search by ID or by either title, and filter by status, type and department.
+- **Structure** — which documents belong under which. When a new version comes into force, the documents under the old one move to it.
+
+**To create a document:** *New document*, then five steps: *What is it?* → *Validity and impact* → *File* → *Related documents* → *Check and send*. The last step shows who will approve. *Save as draft* keeps the document for later.
+
+**To change a document in force:** open it → *Start a new version* → say what changes and why. The current version stays in force until the new one is approved.
+
+**"… was changed after you opened it"** means someone edited the document while it was on your screen. Reload it, check the changes, then repeat your step.
+
 ## 1. Create a new controlled document
 
 1. **GMP Document → New.**

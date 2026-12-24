@@ -1,0 +1,39 @@
+{
+ "creation": "2026-12-24 12:00:00.000000",
+ "docstatus": 0,
+ "doctype": "Page",
+ "icon": "fa fa-file-text",
+ "idx": 0,
+ "modified": "2026-12-24 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "DMS",
+ "name": "dms-center",
+ "owner": "Administrator",
+ "page_name": "dms-center",
+ "roles": [
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "DMS Manager"
+  },
+  {
+   "role": "QA Manager"
+  },
+  {
+   "role": "DMS Initiator"
+  },
+  {
+   "role": "DMS Approver"
+  },
+  {
+   "role": "DMS Proxy Approver"
+  },
+  {
+   "role": "Employee"
+  }
+ ],
+ "standard": "Yes",
+ "system_page": 0,
+ "title": "Document Center"
+}

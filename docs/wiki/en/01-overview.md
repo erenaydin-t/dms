@@ -16,10 +16,11 @@ The DMS app manages **controlled documents** (SOPs, Work Instructions, Forms, Pr
 
 | Layer | Component | Role |
 |---|---|---|
-| DocType | `GMP Document` (submittable, tree) | The controlled document record and all lifecycle logic (`gmp_document.py`) |
+| DocType | `GMP Document` (submittable, tree) | The controlled document record and all lifecycle logic (`gmp_document.py` and the modules next to it) |
 | DocType | `GMP Document Type` | Master of type codes (SOP, WI, FRM, …) — the record name **is** the code used in document IDs |
 | DocType | `GMP Word Template` | Tag-mapping profile: maps custom template tags to system fields |
 | DocType | `GMP Document Reference` (child) | Cross-references between controlled documents |
+| Page | `dms-center` (Document Center) | Guided page for daily work: tasks, search, document tree, step-by-step authoring |
 | Workflow | `GMP Document Workflow` | Native Frappe workflow driving all state transitions (must stay **Active**) |
 | Scheduler | `activate_effective_documents` (daily) | Promotes future-dated approved documents on their effective date |
 | Scheduler | `expire_gmp_documents` (daily) | Obsoletes documents past their expiry date |

@@ -73,6 +73,8 @@ frappe.listview_settings['GMP Document'] = {
     },
 
     onload: function (listview) {
+        listview.page.add_inner_button(__('Document Center'), () => frappe.set_route('dms-center'));
+
         listview.page.add_inner_button(__('Tree View'), () => {
             frappe.set_route('gmp-document-tree');
         });

@@ -4,6 +4,31 @@ All notable changes to the **Lyra DMS** (GMP / 21 CFR Part 11 Document Managemen
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.0.0] - 2026-12-24
+
+### Added
+- **Document Center** (`/desk/dms-center`), a new guided page for authors, approvers and readers, built with Vue on Frappe's own bundler. *My work* lists what waits on you, longest first; *All documents* searches both titles and the ID; *Structure* shows the parent/child tree. A document's page says who it is waiting on and offers only the steps that are yours. A new document or version is written in five steps (what it is, validity and impact, file, related documents, check and send), which show the ID it will get and the people who will approve it before you send it. It works in dark mode, right to left, in Persian and on a phone. The GMP Document form and list are unchanged and link to it. It adds no rules of its own: everything goes through the same controller, workflow and permissions.
+- An approval in the Document Center applies only to what was on screen: if the document changed after it was opened, the step is refused until it is reloaded.
+- Persian translation (`dms/translations/fa.csv`) of the Document Center, the workflow states and the workflow actions. The translated states and actions also show on the form and list.
+
+### Security
+- **An author could take another user's private file.** Putting its link in the *Attachment* field copied the file into the author's document, where they could download it, and deleted the original upload. Attaching now needs read permission on the file, and only the author's own unattached upload is removed after it is stored.
+
+### Changed
+- `gmp_document.py` is split by subject: `states`, `permissions`, `signatures`, `watermark`, `rendering`, `workflow`, `downloads`, `trees`, `hierarchy` and `lifecycle`. Every method keeps its old address (`dms.dms.doctype.gmp_document.gmp_document.*`), so stored links and integrations keep working.
+- **Approving a revision no longer waits for a second LibreOffice run.** The superseded version's stored PDF is re-stamped in a background job after the approval commits; the same goes for cancellation, expiry and effective-date activation. The status still changes at once and downloads are watermarked from it, so an obsolete copy reads OBSOLETE even before its re-stamp has run. The daily sweeps queue one job per document instead of rendering them all inside the sweep.
+- A re-render that fails part way discards everything it wrote to the document, also after a supersession or cancellation.
+- Watermarked PDFs are written compressed (they were several times the size of the stored PDF), and the watermark is drawn once per page size instead of once per page.
+- The reference tree and the circular-reference check query once per level instead of once per document; the document tree counts in one query per level; an approval stage is stamped in one write. A form without references no longer asks the server for its reference tree.
+- Indexes on *Amended From*, the QA review queue's *Reviewer*, *Referenced Document* and the stored file's *Storage Key*.
+
+### Fixed
+- **The parent/child tree was never built**, so a parent always showed no children. It is now kept on every save. When a new version comes into force, the documents under the old version move to it. A document cannot be placed under itself, its own versions or a retired document.
+- Watermarking and the Visio stamp work with pypdf 7, which refuses to modify a page that does not belong to a writer.
+
+### Upgrade notes
+- `bench --site <site> migrate` adds the indexes and builds the document tree (patch `v3_0_0.rebuild_document_tree`). Parent links that lead back to the same document, or to one that no longer exists, are removed; a comment on the document records each one. Then `bench build --app dms` and `bench restart`. A worker for the `long` queue must be running, on a host with LibreOffice and the document font.
+
 ## [2.9.0] - 2026-10-14
 
 ### Added

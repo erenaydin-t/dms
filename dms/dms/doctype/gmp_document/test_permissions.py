@@ -27,16 +27,18 @@ from frappe.tests.utils import FrappeTestCase
 
 from dms.dms import storage
 from dms.dms.doctype.gmp_document.gmp_document import (
-    MAX_REFERENCE_TREE_DEPTH,
-    _is_unrestricted,
-    _user_departments,
-    _visibility_scope,
     document_file,
     get_dms_tree_children,
     get_document_reference_tree,
     get_permission_query_conditions,
     has_permission,
 )
+from dms.dms.doctype.gmp_document.permissions import (
+    _is_unrestricted,
+    _user_departments,
+    _visibility_scope,
+)
+from dms.dms.doctype.gmp_document.trees import MAX_REFERENCE_TREE_DEPTH
 from dms.install import restore_workflow_defaults
 
 QA_DEPT = "GMP-Perm-QA Department"
@@ -516,6 +518,56 @@ class TestGMPPermissions(FrappeTestCase):
         finally:
             frappe.set_user("Administrator")
         self.assertEqual(children, [])
+
+    def test_dms_tree_counts(self):
+        def count(nodes, value):
+            title = next((n["title"] for n in nodes if n["value"] == value), "(0)")
+            return int(title.rsplit("(", 1)[1].rstrip(")"))
+
+        dept, dtype = f"Dept::{QA_DEPT}", f"Type::{QA_DEPT}::SOP"
+        before = count(get_dms_tree_children(), dept), count(get_dms_tree_children(dept), dtype)
+        self._make_doc("GMP-Perm-Tree4-A")
+        self._make_doc("GMP-Perm-Tree4-B")
+        self._make_doc("GMP-Perm-Tree4-Draft", active=False)  # a draft is not counted
+        after = count(get_dms_tree_children(), dept), count(get_dms_tree_children(dept), dtype)
+        self.assertEqual(after, (before[0] + 2, before[1] + 2))
+
+    # ------------------------------------------------------------------ #
+    #  Query budgets                                                      #
+    # ------------------------------------------------------------------ #
+
+    def _query_count(self, fn):
+        fn()  # warm meta and permission caches
+        run, calls = frappe.db.sql, []
+
+        def counting(*args, **kwargs):
+            calls.append(args[0])
+            return run(*args, **kwargs)
+
+        frappe.db.sql = counting
+        try:
+            fn()
+        finally:
+            frappe.db.sql = run
+        return len(calls)
+
+    def test_reference_queries_do_not_grow_with_the_references(self):
+        """The tree is loaded on every form refresh and the circular check runs
+        on every save: both query per level, not per document."""
+        root = self._make_doc("GMP-Perm-QB-Root")
+        self._add_reference(root.name, self._make_doc("GMP-Perm-QB-0").name)
+
+        def tree():
+            return get_document_reference_tree(root.name, depth=4)
+
+        def check():
+            frappe.get_doc("GMP Document", root.name)._check_circular_references()
+
+        one = self._query_count(tree), self._query_count(check)
+        for i in range(1, 6):
+            self._add_reference(root.name, self._make_doc(f"GMP-Perm-QB-{i}").name)
+        self.assertEqual(len(tree()["children"]), 6)
+        self.assertEqual((self._query_count(tree), self._query_count(check)), one)
 
     # ------------------------------------------------------------------ #
     #  Workflow allow_edit configuration (finding #1 fix)                 #
