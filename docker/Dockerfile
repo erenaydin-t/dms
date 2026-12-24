@@ -22,6 +22,9 @@ FROM frappe/build:${FRAPPE_BRANCH} AS builder
 USER frappe
 WORKDIR /home/frappe
 
+# Declared again: an ARG from before the first FROM is empty inside a stage, and
+# an empty --frappe-branch makes bench install Frappe's development branch.
+ARG FRAPPE_BRANCH
 ARG CACHEBUST
 RUN --mount=type=secret,id=apps_json,uid=1000,target=/home/frappe/apps.json,required=true \
     echo "Cache bust: ${CACHEBUST}" && \

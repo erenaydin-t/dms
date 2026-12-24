@@ -23,7 +23,7 @@ pipeline.
 import unittest
 
 import frappe
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests import IntegrationTestCase
 
 from dms.dms import storage
 from dms.dms.doctype.gmp_document.gmp_document import (
@@ -67,7 +67,7 @@ def _ensure_department(name, abbr):
     if not frappe.db.exists("Department", name):
         d = frappe.new_doc("Department")
         d.department_name = name
-        d.is_group = 0
+        d.is_group = 1  # the first one becomes the root of the others
         d.flags.ignore_mandatory = True
         d.insert(ignore_permissions=True)
     frappe.db.set_value("Department", name, "custom_abbr", abbr)
@@ -194,7 +194,7 @@ def _purge_employees():
     frappe.db.commit()
 
 
-class TestGMPPermissions(FrappeTestCase):
+class TestGMPPermissions(IntegrationTestCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()

@@ -14,7 +14,7 @@ import unittest
 
 import frappe
 from frappe.model.workflow import apply_workflow
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests import IntegrationTestCase
 
 from dms.dms import storage
 from dms.dms.doctype.gmp_document.gmp_document import (
@@ -84,7 +84,7 @@ def _ensure_department():
     if not frappe.db.exists("Department", DEPT):
         d = frappe.new_doc("Department")
         d.department_name = DEPT
-        d.is_group = 0
+        d.is_group = 1  # the first one becomes the root of the others
         d.flags.ignore_mandatory = True
         d.insert(ignore_permissions=True)
     frappe.db.set_value("Department", DEPT, "custom_abbr", DEPT_ABBR)
@@ -210,7 +210,7 @@ def _purge_employees():
     frappe.db.commit()
 
 
-class TestWorkflowChain(FrappeTestCase):
+class TestWorkflowChain(IntegrationTestCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()

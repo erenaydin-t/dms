@@ -24,10 +24,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 - **The parent/child tree was never built**, so a parent always showed no children. It is now kept on every save. When a new version comes into force, the documents under the old version move to it. A document cannot be placed under itself, its own versions or a retired document.
+- **The Docker image installed Frappe's development branch (17) instead of version 16**, because the build argument was empty inside the build stage. It now installs version 16, and CI checks it.
 - Watermarking and the Visio stamp work with pypdf 7, which refuses to modify a page that does not belong to a writer.
 
 ### Upgrade notes
 - `bench --site <site> migrate` adds the indexes and builds the document tree (patch `v3_0_0.rebuild_document_tree`). Parent links that lead back to the same document, or to one that no longer exists, are removed; a comment on the document records each one. Then `bench build --app dms` and `bench restart`. A worker for the `long` queue must be running, on a host with LibreOffice and the document font.
+- **Docker stack only:** a site created with an earlier image runs on Frappe 17 (development) and cannot be migrated down to 16 safely. `update-dms.sh` detects this and stops before changing anything. Back up the site and create a new one on version 16.
 
 ## [2.9.0] - 2026-10-14
 

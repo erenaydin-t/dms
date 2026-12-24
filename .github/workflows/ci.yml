@@ -78,6 +78,9 @@ jobs:
             sleep 3
           done
           docker compose exec -T backend bench --version
+          # The app targets version 16; an empty build argument would silently
+          # install Frappe's development branch instead.
+          docker compose exec -T backend grep -E '^__version__ *= *"16\.' apps/frappe/frappe/__init__.py
 
       - name: Create site with ERPNext + HRMS + DMS
         working-directory: docker
@@ -140,8 +143,7 @@ jobs:
         run: |
           # Run each DMS test module explicitly rather than `--app dms`:
           # the app-wide run triggers ERPNext's test-record generation for
-          # unrelated doctypes, which submits a Stock Ledger Entry and fails on
-          # the version-mismatched base image (frappe 17-dev + erpnext 16). The
+          # unrelated doctypes, which the DMS suite does not need. The
           # per-module runs cover the whole DMS suite (controller, permission/
           # visibility model, reference tree, approval chain and QA queue, font
           # enforcement, the LibreOffice DOCX->PDF end-to-end pipeline, and the

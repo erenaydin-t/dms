@@ -24,7 +24,7 @@ import unittest
 from io import BytesIO
 
 import frappe
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests import IntegrationTestCase
 from frappe.model.workflow import apply_workflow
 
 from dms.dms import storage
@@ -60,7 +60,7 @@ def _ensure_department(name, abbr):
     if not frappe.db.exists("Department", name):
         d = frappe.new_doc("Department")
         d.department_name = name
-        d.is_group = 0
+        d.is_group = 1  # the first one becomes the root of the others
         d.flags.ignore_mandatory = True
         d.insert(ignore_permissions=True)
     frappe.db.set_value("Department", name, "custom_abbr", abbr)
@@ -158,7 +158,7 @@ def _purge_docs():
 
 
 @unittest.skipUnless(SOFFICE_AVAILABLE, "LibreOffice (soffice) not on PATH")
-class TestE2EPDF(FrappeTestCase):
+class TestE2EPDF(IntegrationTestCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()

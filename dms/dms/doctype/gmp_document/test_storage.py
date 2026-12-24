@@ -21,7 +21,7 @@ from io import BytesIO
 from unittest.mock import patch
 
 import frappe
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests import IntegrationTestCase
 
 from dms.dms import storage
 
@@ -64,7 +64,7 @@ class FakeS3:
         raise AssertionError("not an S3 file")
 
 
-class StorageTestCase(FrappeTestCase):
+class StorageTestCase(IntegrationTestCase):
     def setUp(self):
         self.docname = f"TST-STO-{frappe.generate_hash(length=6).upper()}-1"
         self.addCleanup(self._remove_stored)

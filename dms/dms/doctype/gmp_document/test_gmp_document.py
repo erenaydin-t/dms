@@ -24,7 +24,7 @@ from io import BytesIO
 from unittest.mock import MagicMock, patch
 
 import frappe
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests import IntegrationTestCase
 from frappe.utils import cint
 
 from dms.dms import storage
@@ -66,7 +66,7 @@ def _ensure_test_department():
     if not frappe.db.exists("Department", TEST_DEPT):
         dept = frappe.new_doc("Department")
         dept.department_name = TEST_DEPT
-        dept.is_group = 0
+        dept.is_group = 1  # the first one becomes the root of the others
         dept.flags.ignore_mandatory = True
         dept.flags.ignore_permissions = True
         dept.insert(ignore_permissions=True)
@@ -210,7 +210,7 @@ def _purge_test_documents():
     frappe.db.commit()
 
 
-class TestGMPDocument(FrappeTestCase):
+class TestGMPDocument(IntegrationTestCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -349,6 +349,7 @@ class TestGMPDocument(FrappeTestCase):
         if not frappe.db.exists("Department", no_abbr_dept):
             d = frappe.new_doc("Department")
             d.department_name = no_abbr_dept
+            d.is_group = 1
             d.flags.ignore_mandatory = True
             d.insert(ignore_permissions=True)
         frappe.db.set_value("Department", no_abbr_dept, "custom_abbr", "")

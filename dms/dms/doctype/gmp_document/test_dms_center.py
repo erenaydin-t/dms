@@ -12,7 +12,7 @@ import os
 import re
 
 import frappe
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests import IntegrationTestCase
 
 from dms.dms.doctype.gmp_document import test_workflow_chain as chain
 from dms.dms.doctype.gmp_document.gmp_document import create_revision, delegate_qa_review
@@ -38,7 +38,7 @@ from dms.dms.page.dms_center.dms_center import (
 IGNORE_TEST_RECORD_DEPENDENCIES = ["Employee", "Department", "Company", "User"]
 
 
-class TestDocumentCenter(FrappeTestCase):
+class TestDocumentCenter(IntegrationTestCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
