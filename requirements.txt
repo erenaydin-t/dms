@@ -1,4 +1,4 @@
-docxtpl>=0.16.0
+docform>=1.1.0
 pypdf>=4.0.0
 reportlab>=4.0.0
 # Persian/Arabic text in the PDF watermark and footer. reportlab applies no
