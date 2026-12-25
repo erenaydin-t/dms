@@ -4,6 +4,24 @@ All notable changes to the **Lyra DMS** (GMP / 21 CFR Part 11 Document Managemen
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.1.0] - 2026-12-25
+
+### Added
+- **Illustrated user manual in Persian** (`dms/manual/fa`): nine pages with 24 numbered pictures, from the first login to publishing, new versions and the administrator's setup. It is in the Document Center under **Help**. If the Frappe Wiki app (version 3) is installed, it is also published there at `/dms-help`, for logged-in users: when DMS is installed, on `migrate`, and when Wiki is installed later. A page that was edited in the Wiki is never overwritten, and a deleted one is not created again.
+- The approval progress shows a bar with "3 of 7 steps done", in the Document Center and on the form. Each reviewer of a delegated QA review moves it. While a document is being published, the dialog shows that the PDF is being made.
+- An open document follows the approvals of other people, without reloading.
+
+### Changed
+- The Document Center uses the full width of the screen and adapts to the space it has, from a phone to a wide monitor. The new document steps show a summary beside the fields on a wide screen.
+
+### Fixed
+- **The approval progress on the form was missing or did not move** where another app's script fails on the form. `persian_calendar` 1.3.0 does this on every form with a date field when the Jalali calendar is on, and Frappe then never runs the form's own scripts. The bar no longer depends on them. Buttons added by scripts still do: update `persian_calendar`.
+- The progress lost its place in a workflow state added by the site.
+- Dates in the Jalali calendar were shown without the time.
+
+### Upgrade notes
+- `bench --site <site> migrate`, `bench build --app dms` and `bench restart`.
+
 ## [3.0.0] - 2026-12-24
 
 ### Added

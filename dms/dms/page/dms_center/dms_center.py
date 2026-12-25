@@ -12,6 +12,7 @@ from frappe import _
 from frappe.model.workflow import apply_workflow, get_transitions, get_workflow_name
 from frappe.utils import add_days, cint, cstr, get_datetime, today
 
+from dms import manual
 from dms.dms import storage
 from dms.dms.doctype.gmp_document.hierarchy import RETIRED_STATES, document_family
 from dms.dms.doctype.gmp_document.permissions import (
@@ -205,6 +206,18 @@ def search_documents(text=None, status=None, document_type=None, department=None
         limit_page_length=PAGE_LENGTH + 1,
     )
     return {"rows": rows[:PAGE_LENGTH], "has_more": len(rows) > PAGE_LENGTH}
+
+
+@frappe.whitelist()
+def get_manual():
+    """The illustrated user manual, for the Help tab."""
+    return {
+        "pages": [
+            {"slug": page.slug, "title": page.title, "html": frappe.utils.md_to_html(page.content)}
+            for page in manual.get_pages()
+        ],
+        "wiki": manual.get_wiki_url(),
+    }
 
 
 @frappe.whitelist()

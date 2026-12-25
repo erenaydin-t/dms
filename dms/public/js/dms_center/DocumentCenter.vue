@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { current_route, go, PAGE } from "./route";
 import DocumentsView from "./views/DocumentsView.vue";
 import DocumentView from "./views/DocumentView.vue";
+import HelpView from "./views/HelpView.vue";
 import HomeView from "./views/HomeView.vue";
 import StructureView from "./views/StructureView.vue";
 import WizardView from "./views/WizardView.vue";
@@ -11,6 +12,7 @@ const VIEWS = {
     home: HomeView,
     documents: DocumentsView,
     structure: StructureView,
+    help: HelpView,
     document: DocumentView,
     new: WizardView,
     edit: WizardView,
@@ -19,6 +21,7 @@ const TABS = [
     { view: "home", label: __("My work") },
     { view: "documents", label: __("All documents") },
     { view: "structure", label: __("Structure") },
+    { view: "help", label: __("Help") },
 ];
 
 const route = ref(current_route() || { view: "home", argument: null });

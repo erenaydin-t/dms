@@ -22,7 +22,7 @@ import os
 
 import frappe
 from frappe import _
-from frappe.utils import cint, cstr, getdate, now_datetime
+from frappe.utils import cint, cstr, get_datetime, getdate, now_datetime
 
 from dms.dms import storage
 
@@ -434,6 +434,10 @@ class WorkflowMixin:
         current = _STAGE_OF_STATE.get(state) if self.docstatus == 0 else None
         stage_keys = [stage for stage, _states in _PROGRESS_STAGES]
         current_index = stage_keys.index(current) if current else None
+        if current is None and end is None:
+            # A state the site added to its workflow: the stamps tell how far
+            # the document has come.
+            current_index = self._first_unstamped_stage(stage_keys)
 
         steps = []
         for index, stage in enumerate(stage_keys):
@@ -488,9 +492,18 @@ class WorkflowMixin:
         for step in steps:
             step["on_behalf_of_name"] = names.get(step["on_behalf_of"]) if step["on_behalf_of"] else None
 
+        done_count = sum(step["status"] == "done" for step in steps)
+        # Each finished reviewer of a delegated QA review moves the bar too,
+        # although the QA Supervisor stage stays open until the last one.
+        part = 0
+        if state == WF_QA_IN_PROGRESS and queue:
+            part = sum(row["status"] in (QA_APPROVED, QA_SKIPPED) for row in queue) / len(queue)
+
         return {
             "state": state,
             "steps": steps,
+            "done_count": done_count,
+            "percent": int(100 * (done_count + part) / len(steps)),
             "qa_queue": queue,
             "returned": returned,
             "pending": {
@@ -504,6 +517,18 @@ class WorkflowMixin:
             "effective_date": self.effective_date,
         }
 
+    def _first_unstamped_stage(self, stage_keys):
+        """Index of the first stage nobody has completed since the document was
+        last sent. Stamps of an earlier pass, before a return, do not count."""
+        sent = self.submitted_on and get_datetime(self.submitted_on)
+        if not sent:
+            return 0
+        for index, stage in enumerate(stage_keys):
+            at = self.get(_STAGE_STAMPS[stage]["on"])
+            if not at or get_datetime(at) < sent:
+                return index
+        return len(stage_keys) - 1
+
     def _server_transition(self, next_state, comment):
         """Engine-driven state change + audit comment. db_set keeps it out of
         the Workflow engine's transition validation (there is intentionally no
@@ -511,6 +536,8 @@ class WorkflowMixin:
         self.db_set("workflow_status", next_state, update_modified=False)
         self.add_comment("Workflow", comment)
         self._refresh_pending(moved=True)
+        # db_set does not tell open screens, a save does.
+        self.notify_update()
 
     def _current_qa_round(self):
         return max((cint(r.round) for r in self.qa_reviews), default=0)

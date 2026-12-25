@@ -237,3 +237,21 @@ Next step,گام بعدی
 Remove row,حذف سطر
 Uploading,در حال بارگذاری
 Approval,تأیید
+Your tasks,کارهای شما
+So far,تا اینجا
+{0} of {1} steps done,{0} از {1} مرحله انجام شد
+{0} of {1} reviewers done,بررسی {0} نفر از {1} نفر تمام شد
+Creating and signing the PDF. Keep this page open.,در حال ساخت و امضای فایل PDF. این صفحه را باز نگه دارید.
+Recording your step…,در حال ثبت اقدام شما…
+The manual could not be loaded.,راهنما بارگیری نشد.
+Open in the Wiki,باز کردن در ویکی
+{0} for {1},{0} به‌جای {1}
+waiting {0},انتظار: {0}
+not reached,به این مرحله نرسید
+effective {0},معتبر از {0}
+effective from {0},معتبر از {0}
+since {0},از {0}
+Returned by {0} on {1},برگشت توسط {0} در {1}
+QA review queue,صف بررسی QA
+Approval Progress,پیشرفت تأیید
+Reviewer,بررسی‌کننده

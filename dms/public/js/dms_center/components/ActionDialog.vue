@@ -3,7 +3,7 @@
 // recorded, and runs it.
 import { computed, ref } from "vue";
 import { controller, write } from "../api";
-import { date } from "../words";
+import { date, person } from "../words";
 import Icon from "./Icon.vue";
 import LinkField from "./LinkField.vue";
 import Modal from "./Modal.vue";
@@ -24,7 +24,7 @@ const publishes = computed(() => props.action.next_state === "Approved");
 const stand_in = computed(() => {
     const pending = props.progress.pending;
     if (!["approve", "return", "qa_approve", "qa_return"].includes(kind.value)) return "";
-    return pending && pending.user !== frappe.session.user ? pending.user_name || pending.user : "";
+    return pending && pending.user !== frappe.session.user ? person(pending.user_name || pending.user) : "";
 });
 
 const title = computed(() => (kind.value === "revise" ? __("Start a new version of {0}", [props.doc.name]) : props.label));
@@ -115,6 +115,11 @@ async function submit() {
                 <Icon name="plus" />{{ __("Add another reviewer") }}
             </button>
         </template>
+
+        <div v-if="busy" class="dmsc-working" role="status">
+            <div><span></span></div>
+            <p>{{ publishes ? __("Creating and signing the PDF. Keep this page open.") : __("Recording your step…") }}</p>
+        </div>
 
         <template #footer>
             <button type="button" class="dmsc-button" :disabled="busy" @click="emit('close')">{{ __("Back") }}</button>

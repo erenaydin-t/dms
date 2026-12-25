@@ -7,7 +7,6 @@ frappe.ui.form.on("GMP Document", {
     },
 
     refresh(frm) {
-        render_approval_progress(frm);
         toggle_reason_for_change(frm);
         add_download_pdf_button(frm);
         add_create_revision_button(frm);
@@ -700,14 +699,30 @@ function trigger_browser_download(blob, filename) {
 // only draws them. The bar follows the page direction, so it reads right
 // to left in Persian, and turns into a vertical list on a phone.
 
+// Drawn on Frappe's own "form-refresh" and not from refresh() above: that one
+// comes after all fields are drawn, and a field that fails (an old Persian
+// Calendar app breaks every date field) keeps it from ever running.
+$(document)
+    .off("form-refresh.dms_progress")
+    .on("form-refresh.dms_progress", (e, frm) => {
+        if (frm && frm.doctype === "GMP Document") render_approval_progress(frm);
+    });
+// Steps the server takes itself, such as the QA review queue, leave the
+// document's timestamp alone, so the form does not reload for them.
+frappe.realtime.on("doc_update", (data) => {
+    if (cur_frm && data.doctype === "GMP Document" && cur_frm.doctype === data.doctype && cur_frm.docname === data.name) {
+        render_approval_progress(cur_frm);
+    }
+});
+
 function render_approval_progress(frm) {
     const field = frm.fields_dict.approval_progress_html;
     if (!field) return;
-    // Clear first: the control is reused when moving between documents.
-    field.$wrapper.empty();
-    if (frm.is_new()) return;
-
+    // The control is reused when moving between documents: never leave another
+    // document's bar, but keep this one's until the new state is here.
     const docname = frm.doc.name;
+    if (frm.is_new() || field.dms_progress_of !== docname) field.$wrapper.empty();
+    if (frm.is_new()) return;
     frappe.call({
         method: "dms.dms.doctype.gmp_document.gmp_document.get_approval_progress",
         args: { docname },
@@ -717,6 +732,7 @@ function render_approval_progress(frm) {
             if (!r.message || frm.doc.name !== docname) return;
             ensure_progress_style();
             field.$wrapper.html(progress_html(r.message));
+            field.dms_progress_of = docname;
         },
     });
 }
@@ -729,7 +745,15 @@ const QUEUE_ICON = { Approved: "✓", "Awaiting Review": "●", Queued: "○", S
 function progress_html(data) {
     const esc = frappe.utils.escape_html;
     // <bdi> keeps "13-10-2026 23:46" in order inside a right-to-left page.
-    const when = (value) => (value ? `<bdi>${esc(frappe.datetime.str_to_user(value))}</bdi>` : "");
+    const when = (value) => {
+        if (!value) return "";
+        let shown = String(frappe.datetime.str_to_user(value));
+        // The Persian Calendar app returns the day alone.
+        if (String(value).length > 10 && !shown.includes(":")) {
+            shown += ` ${frappe.datetime.convert_to_user_tz(value).slice(11, 19)}`;
+        }
+        return `<bdi>${esc(shown)}</bdi>`;
+    };
 
     const steps = data.steps.map((step) => {
         let who = esc(step.user_name || step.user || "—");
@@ -796,6 +820,10 @@ function progress_html(data) {
 
     return `
         <div class="dms-progress">
+            <div class="dms-meter ${data.end || (data.returned ? "returned" : "")}">
+                <div><span style="width: ${cint(data.percent)}%"></span></div>
+                <b>${__("{0} of {1} steps done", [data.done_count, data.steps.length])}</b>
+            </div>
             <div class="dms-steps">${steps.join("")}</div>
             ${notes.join("")}
         </div>`;
@@ -808,6 +836,11 @@ function ensure_progress_style() {
     style.id = "dms-progress-style";
     style.textContent = `
         .dms-progress { padding: 4px 0 8px; }
+        .dms-progress .dms-meter { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; font-size: 12px; }
+        .dms-progress .dms-meter > div { flex: 1; height: 8px; border-radius: 8px; overflow: hidden; background: var(--gray-200, #e5e9ed); }
+        .dms-progress .dms-meter span { display: block; height: 100%; border-radius: 8px; background: var(--green-500, #2e9e5b); transition: width .5s; }
+        .dms-progress .dms-meter.returned span { background: var(--orange-500, #e8790c); }
+        .dms-progress .dms-meter:is(.obsolete, .cancelled) span { background: var(--red-500, #e24c4c); }
         .dms-progress .dms-steps { display: flex; align-items: flex-start; overflow-x: auto; padding-bottom: 6px; }
         .dms-progress .dms-step { position: relative; flex: 1 0 112px; display: flex; flex-direction: column;
             align-items: center; text-align: center; padding: 0 4px; }

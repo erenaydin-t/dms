@@ -1,3 +1,5 @@
+import { shallowRef } from "vue";
+
 // Every word the page derives from a document's state, in one place.
 
 export const status_label = (status) =>
@@ -29,8 +31,22 @@ export const task_label = (state) =>
 export const title_of = (doc) =>
     (frappe.boot.lang === "fa" && doc.document_name_fa) || doc.document_name_en || doc.document_name_fa || doc.name;
 
-export const date = (value) => (value ? frappe.datetime.str_to_user(String(value).slice(0, 10)) : "");
-export const date_time = (value) => (value ? frappe.datetime.str_to_user(value) : "");
+// The Persian Calendar app replaces this function a moment after the page has
+// loaded. Reading it through a ref redraws the dates already on screen.
+const formatter = shallowRef(frappe.datetime.str_to_user);
+const watching = setInterval(() => (formatter.value = frappe.datetime.str_to_user), 250);
+setTimeout(() => clearInterval(watching), 15000);
+const shown_date = (value) => String(formatter.value.call(frappe.datetime, value));
+
+export const date = (value) => (value ? shown_date(String(value).slice(0, 10)) : "");
+export const date_time = (value) => {
+    if (!value) return "";
+    const shown = shown_date(value).replace(/(\d{1,2}:\d{2}):\d{2}(\.\d+)?/, "$1");
+    // The Persian Calendar app returns the day alone.
+    return shown.includes(":") ? shown : `${shown} ${frappe.datetime.convert_to_user_tz(value).slice(11, 16)}`;
+};
+/** Keeps a name in its own direction inside a sentence of the other one. */
+export const person = (value) => (value ? `\u2068${value}\u2069` : "");
 export const ago = (value) => (value ? frappe.datetime.prettyDate(value) : "");
 
 export const days_until = (value) => frappe.datetime.get_day_diff(value, frappe.datetime.get_today());

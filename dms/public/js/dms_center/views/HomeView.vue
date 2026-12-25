@@ -3,6 +3,7 @@ import { computed, ref } from "vue";
 import { read } from "../api";
 import DocRow from "../components/DocRow.vue";
 import Icon from "../components/Icon.vue";
+import { stay_current } from "../live";
 import { go } from "../route";
 
 const data = ref(null);
@@ -10,12 +11,12 @@ const failed = ref(false);
 
 async function load() {
     failed.value = false;
-    data.value = await read("get_home").catch(() => {
-        failed.value = true;
-        return null;
-    });
+    const fresh = await read("get_home").catch(() => null);
+    if (fresh) data.value = fresh;
+    else if (!data.value) failed.value = true; // a failed refresh keeps what is shown
 }
 load();
+stay_current(load);
 
 const FIGURES = [
     { key: "effective", label: __("In force") },
@@ -55,11 +56,6 @@ const nothing_yet = computed(
                 <Icon name="plus" />{{ __("New document") }}
             </button>
         </div>
-        <div v-if="data.waiting.length" class="dmsc-list tasks">
-            <DocRow v-for="doc in data.waiting" :key="doc.name" :doc="doc" show="task" />
-        </div>
-        <p v-else class="dmsc-muted">{{ __("Documents that need your approval or changes appear here, longest waiting first.") }}</p>
-
         <ul class="dmsc-figures">
             <li v-for="figure in FIGURES" :key="figure.key">
                 <button type="button" @click="go('documents', figure.key)">
@@ -68,7 +64,15 @@ const nothing_yet = computed(
             </li>
         </ul>
 
-        <div class="dmsc-columns">
+        <div class="dmsc-home" :class="{ solo: !data.in_progress.length && !data.due.length }">
+            <section>
+                <h3>{{ __("Your tasks") }}</h3>
+                <div v-if="data.waiting.length" class="dmsc-list tasks">
+                    <DocRow v-for="doc in data.waiting" :key="doc.name" :doc="doc" show="task" />
+                </div>
+                <p v-else class="dmsc-muted">{{ __("Documents that need your approval or changes appear here, longest waiting first.") }}</p>
+            </section>
+            <div v-if="data.in_progress.length || data.due.length" class="dmsc-side">
             <section v-if="data.in_progress.length">
                 <h3>{{ __("Your documents in approval") }}</h3>
                 <div class="dmsc-list"><DocRow v-for="doc in data.in_progress" :key="doc.name" :doc="doc" /></div>
@@ -77,6 +81,7 @@ const nothing_yet = computed(
                 <h3>{{ __("Review due soon") }}</h3>
                 <div class="dmsc-list"><DocRow v-for="doc in data.due" :key="doc.name" :doc="doc" show="due" /></div>
             </section>
+            </div>
         </div>
     </template>
 </template>

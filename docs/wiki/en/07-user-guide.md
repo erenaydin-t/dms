@@ -4,6 +4,8 @@
 
 Open **Document Center** from the DMS workspace, or from the GMP Document list. It covers the daily work; the sections below describe the same work in the full form, which stays available.
 
+> The illustrated step-by-step manual for users (in Persian) is in the Document Center under **Help**. If the Frappe Wiki app is installed, it is also published at `/dms-help`. Its source is [`dms/manual/fa`](../../../dms/manual/fa/01-start.md).
+
 - **My work** — what is waiting for you, longest waiting first. Open a document to see your buttons, such as *Approve* or *Return*. You are only offered steps that are yours.
 - **All documents** — search by ID or by either title, and filter by status, type and department.
 - **Structure** — which documents belong under which. When a new version comes into force, the documents under the old one move to it.

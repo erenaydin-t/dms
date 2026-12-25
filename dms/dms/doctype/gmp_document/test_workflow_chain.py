@@ -1210,6 +1210,34 @@ class TestWorkflowChain(IntegrationTestCase):
         self.assertEqual(progress["end"], "approved")
         self.assertIsNone(progress["pending"])
 
+    def test_progress_follows_a_state_the_site_added(self):
+        """The bar must not lose its place in a state this app does not know."""
+        doc = self._make_draft("GMP-Chain-Progress-Custom")
+        doc = self._act(doc, "Submit for Approval", PREPARER)
+        doc = self._act(doc, "Approve (Supervisor)", SUPERVISOR)
+        doc.workflow_status = "Pending CEO Review"
+        progress = doc._approval_progress()
+        self.assertEqual(
+            [s["status"] for s in progress["steps"][:4]], ["done", "done", "current", "upcoming"]
+        )
+        self.assertEqual(progress["done_count"], 2)
+
+        # A stamp from before the last sending is not this pass's approval.
+        doc.supervisor_approved_on = frappe.utils.add_days(doc.submitted_on, -1)
+        self.assertEqual(doc._approval_progress()["steps"][1]["status"], "current")
+
+    def test_progress_percent_moves_with_every_delegated_reviewer(self):
+        doc = self._make_delegation_ready("GMP-Chain-Progress-Percent")
+        frappe.set_user(QA_SUP)
+        delegate_qa_review(doc.name, [QA_R1, QA_R2])
+        frappe.set_user("Administrator")
+        before = get_approval_progress(doc.name)
+        self._as(QA_R1, complete_qa_review, doc.name, "Approve")
+        after = get_approval_progress(doc.name)
+        self.assertEqual(before["done_count"], after["done_count"])
+        self.assertGreater(after["percent"], before["percent"])
+        self.assertEqual(get_approval_progress(self._force_effective(doc).name)["percent"], 100)
+
     def test_progress_needs_read_access(self):
         doc = self._make_draft("GMP-Chain-Progress-Denied")
         with self.assertRaises(frappe.PermissionError):

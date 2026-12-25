@@ -27,6 +27,8 @@ Two different contracts live in here, and the difference matters:
 import frappe
 from frappe.custom.doctype.custom_field.custom_field import create_custom_field
 
+from dms.manual import publish_to_wiki
+
 
 DEPARTMENT_ABBR_FIELD = {
     "fieldname": "custom_abbr",
@@ -283,6 +285,7 @@ def after_install():
     _ensure_employee_signature_field()
     _ensure_amend_naming_rule()
     _ensure_gmp_workflow()
+    publish_to_wiki()
 
 
 def after_migrate():
@@ -299,6 +302,7 @@ def after_migrate():
     _ensure_employee_signature_field()
     _ensure_amend_naming_rule()
     _ensure_gmp_workflow()
+    publish_to_wiki()
 
 
 def _ensure_roles():

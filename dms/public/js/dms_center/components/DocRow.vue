@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from "vue";
 import { go } from "../route";
-import { ago, date, task_label, title_of } from "../words";
+import { ago, date, person, task_label, title_of } from "../words";
 import StatusBadge from "./StatusBadge.vue";
 
 const props = defineProps({
@@ -17,7 +17,7 @@ const detail = computed(() => {
     if (props.show === "task") return task_label(doc.workflow_status);
     if (props.show === "due") return __("Next review {0}", [date(doc.next_revision_date)]);
     if (doc.pending_with_name && ["in_review", "returned"].includes(doc.status))
-        return __("Waiting on {0}, {1}", [doc.pending_with_name, ago(doc.pending_since)]);
+        return __("Waiting on {0}, {1}", [person(doc.pending_with_name), ago(doc.pending_since)]);
     if (doc.status === "effective") return __("In force since {0}", [date(doc.effective_date)]);
     if (doc.status === "scheduled") return __("In force from {0}", [date(doc.effective_date)]);
     return doc.department;
@@ -33,6 +33,7 @@ const detail = computed(() => {
                 ><span dir="auto">{{ detail }}</span></span
             >
         </span>
+        <span class="dmsc-row-extra" dir="auto"><bdi>{{ doc.document_type }}</bdi> · <bdi>{{ doc.department }}</bdi></span>
         <span v-if="show === 'task'" class="dmsc-row-when">{{ ago(doc.pending_since) }}</span>
         <StatusBadge :status="doc.status" />
     </button>

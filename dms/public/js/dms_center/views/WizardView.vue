@@ -296,12 +296,12 @@ const summary = computed(() => [
                     <p v-else-if="draft" class="dmsc-help">{{ __("Type and department are part of the ID and cannot change.") }}</p>
                 </div>
 
-                <div class="dmsc-field">
+                <div class="dmsc-field half">
                     <label for="dmsc-en">{{ __("English title") }}</label>
                     <input id="dmsc-en" v-model="values.document_name_en" class="dmsc-input" :class="{ invalid: problem('document_name_en') }" dir="ltr" maxlength="140" />
                     <p v-if="problem('document_name_en')" class="dmsc-error">{{ problem("document_name_en") }}</p>
                 </div>
-                <div class="dmsc-field">
+                <div class="dmsc-field half">
                     <label for="dmsc-fa">{{ __("Persian title") }}</label>
                     <input id="dmsc-fa" v-model="values.document_name_fa" class="dmsc-input" :class="{ invalid: problem('document_name_fa') }" dir="rtl" lang="fa" maxlength="140" />
                     <p v-if="problem('document_name_fa')" class="dmsc-error">{{ problem("document_name_fa") }}</p>
@@ -443,5 +443,15 @@ const summary = computed(() => [
                 </template>
             </footer>
         </form>
+
+        <!-- Beside the form on a wide screen: what has been entered so far. -->
+        <aside v-if="STEPS[step].key !== 'send'" class="dmsc-preview" :aria-label="__('So far')">
+            <h3>{{ __("So far") }}</h3>
+            <dl class="dmsc-facts">
+                <template v-for="[label, value] in summary.slice(0, step + 1).flatMap((group) => group.rows)" :key="label">
+                    <template v-if="value"><dt>{{ label }}</dt><dd dir="auto">{{ value }}</dd></template>
+                </template>
+            </dl>
+        </aside>
     </div>
 </template>

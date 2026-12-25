@@ -4,6 +4,7 @@
 // Loads the Document Center (dms/public/js/dms_center, built by `bench build --app dms`).
 
 frappe.pages["dms-center"].on_page_load = function (wrapper) {
+    $(wrapper).addClass("dmsc-page"); // full width, see dms_center.bundle.css
     const page = frappe.ui.make_app_page({
         parent: wrapper,
         title: __("Document Center"),

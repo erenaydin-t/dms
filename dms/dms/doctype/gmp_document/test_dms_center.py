@@ -10,10 +10,12 @@ import csv
 import json
 import os
 import re
+from unittest import mock
 
 import frappe
 from frappe.tests import IntegrationTestCase
 
+from dms import manual
 from dms.dms.doctype.gmp_document import test_workflow_chain as chain
 from dms.dms.doctype.gmp_document.gmp_document import create_revision, delegate_qa_review
 from dms.dms.doctype.gmp_document.states import (
@@ -28,6 +30,7 @@ from dms.dms.page.dms_center.dms_center import (
     get_approval_route,
     get_document,
     get_home,
+    get_manual,
     get_structure,
     get_wizard,
     run_action,
@@ -336,3 +339,54 @@ class TestDocumentCenter(IntegrationTestCase):
                         if text.replace("\\'", "'") not in known:
                             missing.add(text)
         self.assertFalse(missing)
+
+    # ------------------------------------------------------------------ #
+    #  The user manual                                                   #
+    # ------------------------------------------------------------------ #
+
+    def test_manual_has_a_picture_for_every_reference(self):
+        frappe.set_user(chain.PREPARER)
+        pages = get_manual()["pages"]
+        self.assertEqual(pages[0]["slug"], "start")
+        shown = set()
+        for page in pages:
+            self.assertTrue(page["title"])
+            self.assertNotIn("../", page["html"])
+            shown |= set(re.findall(r'src="/assets/dms/([^"]+)"', page["html"]))
+        folder = frappe.get_app_path("dms", "public")
+        self.assertTrue(shown)
+        for path in shown:
+            self.assertTrue(os.path.exists(os.path.join(folder, path)), path)
+        # and none is shipped for nothing
+        pictures = os.listdir(os.path.join(folder, "manual", "fa"))
+        self.assertEqual({os.path.basename(path) for path in shown}, set(pictures))
+
+    def test_publishing_without_the_wiki_app_does_nothing(self):
+        with mock.patch.object(manual, "_has_wiki", return_value=False):
+            manual.publish_to_wiki()
+            self.assertIsNone(manual.get_wiki_url())
+
+    def test_wiki_copy_belongs_to_the_site(self):
+        if not frappe.db.exists("DocType", "Wiki Document"):
+            self.skipTest("the Wiki app is not installed")
+        manual.publish_to_wiki()
+
+        def page(slug):
+            return frappe.db.get_value("Wiki Document", {"route": f"{manual.WIKI_ROUTE}/{slug}"})
+
+        def content(slug):
+            return frappe.db.get_value("Wiki Document", page(slug), "content")
+
+        edited = frappe.get_doc("Wiki Document", page("start"))
+        edited.content = "Our own text"
+        edited.save()
+        frappe.delete_doc("Wiki Document", page("phone"))
+
+        pages = manual.get_pages()
+        for item in pages:
+            item.content += "\nNew in this release."
+        with mock.patch.object(manual, "get_pages", return_value=pages):
+            manual.publish_to_wiki()
+        self.assertEqual(content("start"), "Our own text")
+        self.assertFalse(page("phone"))
+        self.assertIn("New in this release.", content("create"))

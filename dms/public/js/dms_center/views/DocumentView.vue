@@ -6,8 +6,9 @@ import DocRow from "../components/DocRow.vue";
 import Icon from "../components/Icon.vue";
 import StageTracker from "../components/StageTracker.vue";
 import StatusBadge from "../components/StatusBadge.vue";
+import { stay_current } from "../live";
 import { go, open_form } from "../route";
-import { ago, date, date_time, days_until, task_label, title_of } from "../words";
+import { ago, date, date_time, days_until, person, task_label, title_of } from "../words";
 
 const props = defineProps({ argument: { type: String, required: true } });
 
@@ -19,12 +20,13 @@ const doc = computed(() => data.value.doc);
 
 async function load() {
     failed.value = false;
-    data.value = await read("get_document", { name: props.argument }).catch(() => {
-        failed.value = true;
-        return null;
-    });
+    const fresh = await read("get_document", { name: props.argument }).catch(() => null);
+    if (fresh) data.value = fresh;
+    else if (!data.value) failed.value = true; // a failed refresh keeps what is shown
 }
 load();
+// Not under an open dialog: its answer is about what is on screen.
+stay_current(() => chosen.value || load(), props.argument);
 
 const LABELS = {
     delegate: __("Delegate the QA review"),
@@ -84,14 +86,14 @@ const now = computed(() => {
             title: task_label(d.workflow_status),
             text:
                 returned && returned.reason
-                    ? __("{0} returned it: {1}", [returned.user_name || returned.user, returned.reason])
+                    ? __("{0} returned it: {1}", [person(returned.user_name || returned.user), returned.reason])
                     : __("It has been waiting for you since {0}.", [date_time(pending.since)]),
         };
     return {
         tone: "info",
-        title: pending ? __("Waiting on {0}", [pending.user_name || pending.user]) : __("Not assigned yet"),
+        title: pending ? __("Waiting on {0}", [person(pending.user_name || pending.user)]) : __("Not assigned yet"),
         text: returned
-            ? __("{0} returned it: {1}", [returned.user_name || returned.user, returned.reason])
+            ? __("{0} returned it: {1}", [person(returned.user_name || returned.user), returned.reason])
             : pending
             ? __("Handed over {0}.", [ago(pending.since)])
             : "",
@@ -193,8 +195,7 @@ function done(result) {
             <StageTracker :progress="data.progress" />
         </section>
 
-        <div class="dmsc-split">
-            <div>
+        <div class="dmsc-flow">
             <section class="dmsc-card">
                 <h3>{{ __("Files") }}</h3>
                 <div class="dmsc-files">
@@ -215,6 +216,12 @@ function done(result) {
                 </div>
                 <p v-if="!data.downloads.pdf" class="dmsc-muted">{{ __("The PDF is created when the document is published.") }}</p>
             </section>
+            <section class="dmsc-card">
+                <h3>{{ __("Details") }}</h3>
+                <dl class="dmsc-facts">
+                    <template v-for="[label, value] in facts" :key="label"><dt>{{ label }}</dt><dd dir="auto">{{ value }}</dd></template>
+                </dl>
+            </section>
 
             <section v-if="data.children.length" class="dmsc-card">
                 <h3>{{ __("Belongs under this document ({0})", [data.children.length]) }}</h3>
@@ -231,13 +238,6 @@ function done(result) {
             <section v-if="other_versions.length" class="dmsc-card">
                 <h3>{{ __("Other versions") }}</h3>
                 <div class="dmsc-list flat"><DocRow v-for="row in other_versions" :key="row.name" :doc="row" :note="__('Version {0}', [row.version_number])" /></div>
-            </section>
-            </div>
-            <section class="dmsc-card">
-                <h3>{{ __("Details") }}</h3>
-                <dl class="dmsc-facts">
-                    <template v-for="[label, value] in facts" :key="label"><dt>{{ label }}</dt><dd dir="auto">{{ value }}</dd></template>
-                </dl>
             </section>
         </div>
 

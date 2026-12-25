@@ -20,6 +20,8 @@ app_license = "MIT"
 before_install = "dms.install.before_install"
 after_install = "dms.install.after_install"
 after_migrate = ["dms.install.after_migrate"]
+# Publishes the user manual when the Wiki app arrives after this one.
+after_app_install = "dms.manual.after_app_install"
 
 # ------------------------------------------------------------------------- #
 #  Fixtures                                                                 #
